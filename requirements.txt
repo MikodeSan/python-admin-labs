@@ -1,0 +1,2 @@
+# Versions testées le 2026-12-13 (Python 3.13, Windows)
+pytest==9.2.0
