@@ -18,10 +18,10 @@ JOURNAL = PROJECT / "trace" / "journal.txt"
 def run_script():
     """Lance un script du projet avec une entrée clavier simulée ; rend ce qu'il affiche."""
 
-    def run(name: str, stdin: str = "") -> str:
+    def run(name: str, stdin: str = "", args: tuple = (), code: int = 0) -> str:
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         result = subprocess.run(
-            [sys.executable, name],
+            [sys.executable, name, *args],
             cwd=PROJECT,
             input=stdin.encode("utf-8"),
             capture_output=True,
@@ -30,7 +30,12 @@ def run_script():
         )
         out = result.stdout.decode("utf-8")
         err = result.stderr.decode("utf-8")
-        assert result.returncode == 0, f"{name} s'est arrêté sur une erreur (R6) :\n{err}"
+        if code == 0:
+            assert result.returncode == 0, f"{name} s'est arrêté sur une erreur (R6) :\n{err}"
+        else:
+            assert result.returncode == code, (
+                f"{name} devait s'arrêter avec le code {code}, il a rendu {result.returncode} :\n{err}"
+            )
         return out
 
     return run
